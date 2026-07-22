@@ -5,6 +5,14 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
+const isRailway = Boolean(
+  process.env.RAILWAY_ENVIRONMENT_ID ||
+    process.env.RAILWAY_PROJECT_ID ||
+    process.env.RAILWAY_STATIC_URL,
+);
+
+const nitroPreset = process.env.NITRO_PRESET ?? (isRailway ? "node-server" : "cloudflare-module");
+
 export default defineConfig(({ command }) => ({
   plugins: [
     tailwindcss(),
@@ -20,9 +28,7 @@ export default defineConfig(({ command }) => ({
       server: { entry: "server" },
     }),
     react(),
-    ...(command === "build"
-      ? [nitro({ defaultPreset: "cloudflare-module" })]
-      : []),
+    ...(command === "build" ? [nitro({ preset: nitroPreset })] : []),
   ],
   css: { transformer: "lightningcss" },
   resolve: {
